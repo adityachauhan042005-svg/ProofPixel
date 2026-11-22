@@ -26,6 +26,7 @@ if page == "Home":
     st.info("Supported: JPG, PNG, WEBP (max 10 MB). ProofPixel never says an image is simply "
             "'real' or 'fake'. It shows separate evidence and limitations.")
     st.markdown("**Workflow:** Upload → Analyse → Compare → Protect → Document")
+    st.caption("Minor Project by <@1 ka naam> and <@2 ka naam>")
 
 
 # ---------------------------------------------------------------- Verify
