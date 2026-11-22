@@ -1,0 +1,10 @@
+streamlit>=1.35
+pillow>=10.0
+numpy>=1.26
+opencv-python-headless>=4.9
+reportlab>=4.0
+pytest>=8.0
+# --- Heavy / optional (A installs on Day 2; app still works without them) ---
+# torch
+# transformers
+# c2pa-python

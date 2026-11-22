@@ -1,0 +1,163 @@
+"""ProofPixel - Streamlit UI. Owner: Person 2.
+The UI only CALLS service/module functions; no analysis logic here.
+Run:  streamlit run app.py
+"""
+import streamlit as st
+
+from modules import comparison, image_tools
+from modules.metadata import strip_metadata
+from modules.report_generator import build_pdf
+from modules.upload_validator import ValidationError
+from services.analysis_service import run_all
+
+st.set_page_config(page_title="ProofPixel", page_icon="🔍", layout="wide")
+
+STATUS_ICON = {"ok": "🟢", "inconclusive": "🟡", "unavailable": "⚪", "error": "🔴"}
+
+page = st.sidebar.radio("ProofPixel", ["Home", "Verify", "Image Tools", "Compare", "Protect", "Help / Methodology"])
+st.sidebar.caption("Image-first media intelligence. Evidence, not verdicts.")
+
+
+# ---------------------------------------------------------------- Home
+if page == "Home":
+    st.title("🔍 ProofPixel")
+    st.subheader("AI-Powered Digital Media Intelligence, Authenticity & Protection")
+    st.write("Verify, understand and document digital images, then protect and work with them.")
+    st.info("Supported: JPG, PNG, WEBP (max 10 MB). ProofPixel never says an image is simply "
+            "'real' or 'fake'. It shows separate evidence and limitations.")
+    st.markdown("**Workflow:** Upload → Analyse → Compare → Protect → Document")
+
+
+# ---------------------------------------------------------------- Verify
+elif page == "Verify":
+    st.title("Upload & Analysis")
+    up = st.file_uploader("Upload an image", type=["jpg", "jpeg", "png", "webp"])
+    use_ai = st.checkbox("Run AI-image detector (slow the first time: model download)", value=True)
+
+    if up is not None:
+        data = up.getvalue()
+        if st.button("Analyse", type="primary"):
+            try:
+                with st.spinner("Analysing..."):
+                    st.session_state["result"] = run_all(data, up.name, run_ai=use_ai)
+                    st.session_state["image"] = data
+            except ValidationError as e:
+                st.session_state.pop("result", None)
+                st.error(f"Rejected: {e}")
+
+    res = st.session_state.get("result")
+    if res:
+        img = st.session_state["image"]
+        c1, c2 = st.columns([1, 2])
+        with c1:
+            st.image(img, caption=res["file"]["original_name"], use_container_width=True)
+        with c2:
+            f = res["file"]
+            st.markdown(f"**Report ID:** `{res['report_id']}`  \n**Analysed:** {res['analysed_at']}")
+            st.markdown(f"**Format:** {f['format']} | **Size:** {f['width']}x{f['height']} | {f['size_bytes']} bytes")
+            st.markdown("**SHA-256:**")
+            st.code(f["sha256"])
+            if f["extension_mismatch"]:
+                st.warning("File extension does not match actual content type.")
+            st.success(f"**Overall:** {res['overall']}")
+
+        st.subheader("Results by verification layer")
+        cols = st.columns(len(res["findings"]))
+        for col, fd in zip(cols, res["findings"]):
+            with col:
+                with st.container(border=True):
+                    st.markdown(f"### {STATUS_ICON.get(fd['status'], '')} {fd['module']}")
+                    st.caption(f"Status: {fd['status']}")
+                    st.write(fd["summary"])
+                    if fd["details"]:
+                        with st.expander("Details"):
+                            st.json(fd["details"])
+                    if fd["limitation"]:
+                        st.caption("⚠️ " + fd["limitation"])
+
+        pdf = build_pdf(res, img)
+        st.download_button("📄 Download PDF report", pdf,
+                           file_name=f"ProofPixel_{res['report_id']}.pdf", mime="application/pdf")
+
+
+# ---------------------------------------------------------------- Image Tools
+elif page == "Image Tools":
+    st.title("Image Tools")
+    files = st.file_uploader("Upload image(s)", type=["jpg", "jpeg", "png", "webp"], accept_multiple_files=True)
+    tool = st.selectbox("Tool", ["Convert format", "Resize", "Rotate", "Compress", "Images → PDF"])
+    if files:
+        first = files[0].getvalue()
+        if tool == "Convert format":
+            target = st.selectbox("Convert to", ["PNG", "JPEG", "WEBP"])
+            if st.button("Convert"):
+                out = image_tools.convert_format(first, target)
+                st.image(out)
+                st.download_button("Download", out, file_name=f"converted.{target.lower()}")
+        elif tool == "Resize":
+            w = st.number_input("Width", 1, 8000, 800)
+            h = st.number_input("Height", 1, 8000, 600)
+            if st.button("Resize"):
+                out = image_tools.resize_image(first, int(w), int(h))
+                st.image(out)
+                st.download_button("Download", out, file_name="resized.png")
+        elif tool == "Rotate":
+            deg = st.selectbox("Rotate (clockwise)", [90, 180, 270])
+            if st.button("Rotate"):
+                out = image_tools.rotate_image(first, deg)
+                st.image(out)
+                st.download_button("Download", out, file_name="rotated.png")
+        elif tool == "Compress":
+            q = st.slider("JPEG quality", 10, 95, 70)
+            out = image_tools.compress_image(first, q)
+            st.image(out)
+            st.write(f"Before: {len(first):,} bytes → After: {len(out):,} bytes")
+            st.download_button("Download", out, file_name="compressed.jpg")
+        elif tool == "Images → PDF":
+            if st.button("Create PDF"):
+                pdf = image_tools.images_to_pdf([f.getvalue() for f in files])
+                st.download_button("Download PDF", pdf, file_name="images.pdf", mime="application/pdf")
+
+
+# ---------------------------------------------------------------- Compare
+elif page == "Compare":
+    st.title("Compare two images")
+    ca, cb = st.columns(2)
+    fa = ca.file_uploader("Image A", type=["jpg", "jpeg", "png", "webp"], key="a")
+    fb = cb.file_uploader("Image B", type=["jpg", "jpeg", "png", "webp"], key="b")
+    if fa and fb:
+        a, b = fa.getvalue(), fb.getvalue()
+        ca.image(a, use_container_width=True)
+        cb.image(b, use_container_width=True)
+        op = st.slider("Overlay opacity (B over A)", 0.0, 1.0, 0.5)
+        o1, o2 = st.columns(2)
+        o1.image(comparison.overlay(a, b, op), caption="Overlay", use_container_width=True)
+        o2.image(comparison.difference(a, b), caption="Difference (amplified)", use_container_width=True)
+        st.json(comparison.compare_summary(a, b))
+
+
+# ---------------------------------------------------------------- Protect
+elif page == "Protect":
+    st.title("Protect: remove metadata")
+    st.caption("Creates a NEW copy without EXIF/GPS. Your original stays unchanged.")
+    up = st.file_uploader("Upload image", type=["jpg", "jpeg", "png", "webp"], key="prot")
+    if up and st.button("Remove metadata"):
+        clean = strip_metadata(up.getvalue())
+        st.success("Metadata removed from the copy.")
+        st.download_button("Download clean copy", clean, file_name=f"clean_{up.name}")
+
+
+# ---------------------------------------------------------------- Help
+else:
+    st.title("Help / Methodology")
+    st.markdown("""
+**What ProofPixel checks**
+- **Hash (SHA-256):** identifies exact file bytes. Does not prove authorship or truth.
+- **Metadata (EXIF):** camera, date, software, GPS. Missing metadata is *not* proof of editing.
+- **Provenance (C2PA):** Content Credentials, if present and verifiable. No credential ≠ fake.
+- **AI-image detector:** a pretrained model's raw score, *not* a probability. Can be wrong.
+
+**Limitations:** compressed, resized, cropped or screenshotted images reduce accuracy.
+ProofPixel supports investigation; it must not be used alone to accuse anyone.
+
+**Privacy:** uploads are stored under random names, are not used to train any model.
+""")
