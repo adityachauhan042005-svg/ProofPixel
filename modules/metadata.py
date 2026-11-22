@@ -65,7 +65,7 @@ def strip_metadata(data: bytes) -> bytes:
     with Image.open(io.BytesIO(data)) as img:
         fmt = img.format or "PNG"
         clean = Image.new(img.mode, img.size)
-        clean.putdata(list(img.getdata()))
+        clean.paste(img)
         out = io.BytesIO()
         clean.save(out, format=fmt)
         return out.getvalue()
