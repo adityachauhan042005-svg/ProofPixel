@@ -36,4 +36,5 @@ ProofPixel treats the model output only as an indicator and never as a real/fake
 - Known error: a screenshot was flagged as AI (false positive).
 - Only 5 images were tested, so this is a small comparison and NOT an accuracy claim. The AI ground truth of the 3 AI images was not independently verified.
 - The AI detector result is an indicator, never a verdict.
-- TODO: check the model licence on its Hugging Face page and mention it in the report.
+- Licence: haywoodsloan/ai-image-detector-deploy is released under Apache-2.0 (checked on its Hugging Face model card). Metrics on the model card come from the author's own validation set, not from our 5 test images.
+- Screenshots gave inconsistent results (screenshot.png flagged as AI, another screenshot judged real), so the detector is unreliable on screenshots.
