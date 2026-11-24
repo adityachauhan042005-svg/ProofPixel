@@ -30,3 +30,9 @@ def test_full_pipeline_and_pdf(png_bytes):
     assert len(res["findings"]) == 3
     assert "real" not in res["overall"].lower().split()  # never a plain verdict
     assert build_pdf(res, png_bytes)[:4] == b"%PDF"
+
+def test_crop(png_bytes):
+    import io
+    from PIL import Image
+    out = image_tools.crop_image(png_bytes, 0, 0, 10, 10)
+    assert Image.open(io.BytesIO(out)).size == (10, 10)

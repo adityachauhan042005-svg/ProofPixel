@@ -2,6 +2,8 @@
 The UI only CALLS service/module functions; no analysis logic here.
 Run:  streamlit run app.py
 """
+import io
+from PIL import Image
 import streamlit as st
 
 from modules import comparison, image_tools
@@ -88,7 +90,7 @@ elif page == "Verify":
 elif page == "Image Tools":
     st.title("Image Tools")
     files = st.file_uploader("Upload image(s)", type=["jpg", "jpeg", "png", "webp"], accept_multiple_files=True)
-    tool = st.selectbox("Tool", ["Convert format", "Resize", "Rotate", "Compress", "Images → PDF"])
+    tool = st.selectbox("Tool", ["Convert format", "Resize", "Crop", "Rotate", "Compress", "Images → PDF"])
     if files:
         first = files[0].getvalue()
         if tool == "Convert format":
@@ -104,6 +106,20 @@ elif page == "Image Tools":
                 out = image_tools.resize_image(first, int(w), int(h))
                 st.image(out)
                 st.download_button("Download", out, file_name="resized.png")
+        elif tool == "Crop":
+            im = Image.open(io.BytesIO(first))
+            st.caption(f"Image size: {im.width} x {im.height}")
+            left = st.number_input("Left", 0, im.width - 1, 0)
+            top = st.number_input("Top", 0, im.height - 1, 0)
+            right = st.number_input("Right", 1, im.width, im.width)
+            bottom = st.number_input("Bottom", 1, im.height, im.height)
+            if st.button("Crop"):
+                if right <= left or bottom <= top:
+                    st.error("Right must be greater than Left, and Bottom greater than Top.")
+                else:
+                    out = image_tools.crop_image(first, int(left), int(top), int(right), int(bottom))
+                    st.image(out)
+                    st.download_button("Download", out, file_name="cropped.png")
         elif tool == "Rotate":
             deg = st.selectbox("Rotate (clockwise)", [90, 180, 270])
             if st.button("Rotate"):
