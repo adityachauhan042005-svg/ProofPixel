@@ -10,3 +10,5 @@ data/outputs/*
 models/
 .env
 .DS_Store
+data/samples/*
+!data/samples/.gitkeep
