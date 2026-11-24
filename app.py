@@ -3,6 +3,7 @@ The UI only CALLS service/module functions; no analysis logic here.
 Run:  streamlit run app.py
 """
 import io
+import zipfile
 from PIL import Image
 import streamlit as st
 
@@ -21,6 +22,14 @@ STATUS_ICON = {"ok": "🟢", "inconclusive": "🟡", "unavailable": "⚪", "erro
 
 page = st.sidebar.radio("ProofPixel", ["Home", "Verify", "Image Tools", "Compare", "Protect", "Help / Methodology"])
 st.sidebar.caption("Image-first media intelligence. Evidence, not verdicts.")
+
+def make_zip(items):
+    """items = list of (filename, bytes). Returns ZIP file bytes."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in items:
+            z.writestr(name, data)
+    return buf.getvalue()
 
 
 # ---------------------------------------------------------------- Home
@@ -96,16 +105,33 @@ elif page == "Image Tools":
         if tool == "Convert format":
             target = st.selectbox("Convert to", ["PNG", "JPEG", "WEBP"])
             if st.button("Convert"):
-                out = image_tools.convert_format(first, target)
-                st.image(out)
-                st.download_button("Download", out, file_name=f"converted.{target.lower()}")
+                results = []
+                for f in files:
+                    data = f.getvalue()
+                    out = image_tools.convert_format(data, target)
+                    base = f.name.rsplit(".", 1)[0]
+                    results.append((f"{base}.{target.lower()}", out))
+                if len(results) == 1:
+                    st.image(results[0][1])
+                    st.download_button("Download", results[0][1], file_name=results[0][0])
+                else:
+                    st.success(f"{len(results)} images converted")
+                    st.download_button("Download all (ZIP)", make_zip(results), file_name="converted.zip", mime="application/zip")
         elif tool == "Resize":
             w = st.number_input("Width", 1, 8000, 800)
             h = st.number_input("Height", 1, 8000, 600)
             if st.button("Resize"):
-                out = image_tools.resize_image(first, int(w), int(h))
-                st.image(out)
-                st.download_button("Download", out, file_name="resized.png")
+                results = []
+                for f in files:
+                    out = image_tools.resize_image(f.getvalue(), int(w), int(h))
+                    base = f.name.rsplit(".", 1)[0]
+                    results.append((f"{base}_resized.png", out))
+                if len(results) == 1:
+                    st.image(results[0][1])
+                    st.download_button("Download", results[0][1], file_name=results[0][0])
+                else:
+                    st.success(f"{len(results)} images resized")
+                    st.download_button("Download all (ZIP)", make_zip(results), file_name="resized.zip", mime="application/zip")
         elif tool == "Crop":
             im = Image.open(io.BytesIO(first))
             st.caption(f"Image size: {im.width} x {im.height}")
@@ -123,15 +149,36 @@ elif page == "Image Tools":
         elif tool == "Rotate":
             deg = st.selectbox("Rotate (clockwise)", [90, 180, 270])
             if st.button("Rotate"):
-                out = image_tools.rotate_image(first, deg)
-                st.image(out)
-                st.download_button("Download", out, file_name="rotated.png")
+                results = []
+                for f in files:
+                    out = image_tools.rotate_image(f.getvalue(), deg)
+                    base = f.name.rsplit(".", 1)[0]
+                    results.append((f"{base}_rotated.png", out))
+                if len(results) == 1:
+                    st.image(results[0][1])
+                    st.download_button("Download", results[0][1], file_name=results[0][0])
+                else:
+                    st.success(f"{len(results)} images rotated")
+                    st.download_button("Download all (ZIP)", make_zip(results), file_name="rotated.zip", mime="application/zip")
         elif tool == "Compress":
             q = st.slider("JPEG quality", 10, 95, 70)
-            out = image_tools.compress_image(first, q)
-            st.image(out)
-            st.write(f"Before: {len(first):,} bytes → After: {len(out):,} bytes")
-            st.download_button("Download", out, file_name="compressed.jpg")
+            results = []
+            total_before = 0
+            total_after = 0
+            for f in files:
+                data = f.getvalue()
+                out = image_tools.compress_image(data, q)
+                base = f.name.rsplit(".", 1)[0]
+                results.append((f"{base}_compressed.jpg", out))
+                total_before += len(data)
+                total_after += len(out)
+            st.write(f"Before: {total_before:,} bytes → After: {total_after:,} bytes")
+            if len(results) == 1:
+                st.image(results[0][1])
+                st.download_button("Download", results[0][1], file_name=results[0][0])
+            else:
+                st.success(f"{len(results)} images compressed")
+                st.download_button("Download all (ZIP)", make_zip(results), file_name="compressed.zip", mime="application/zip")
         elif tool == "Images → PDF":
             if st.button("Create PDF"):
                 pdf = image_tools.images_to_pdf([f.getvalue() for f in files])
