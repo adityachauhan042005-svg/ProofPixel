@@ -1,0 +1,19 @@
+#MainMenu, footer { visibility: hidden; }
+.block-container { padding-top: 2rem; max-width: 1100px; }
+.stApp { background: radial-gradient(1200px 500px at 10% -10%, #1d2450 0%, #0B0F1A 55%); }
+h1 { background: linear-gradient(90deg, #7C6CFF, #29D3C2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; letter-spacing: -0.5px; }
+h2, h3 { font-weight: 700; }
+[data-testid="stMetric"], [data-testid="stExpander"], [data-testid="stFileUploader"] section {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 16px; padding: 14px 16px; backdrop-filter: blur(6px);
+}
+[data-testid="stExpander"] { padding: 4px 8px; }
+.stButton > button, .stDownloadButton > button {
+  border-radius: 12px; border: 0; font-weight: 600; padding: 0.6rem 1.2rem;
+  background: linear-gradient(90deg, #7C6CFF, #29D3C2); color: #08101c;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.stButton > button:hover, .stDownloadButton > button:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,108,255,.35); color: #08101c; }
+[data-testid="stSidebar"] { background: #0f1424; border-right: 1px solid rgba(255,255,255,0.08); }
+[data-testid="stAlert"] { border-radius: 14px; }
+.stTabs [data-baseweb="tab"] { border-radius: 10px 10px 0 0; font-weight: 600; }

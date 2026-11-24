@@ -12,6 +12,9 @@ from services.analysis_service import run_all
 
 st.set_page_config(page_title="ProofPixel", page_icon="🔍", layout="wide")
 
+from pathlib import Path as _P
+st.markdown("<style>" + (_P(__file__).parent / "ui" / "style.css").read_text(encoding="utf-8") + "</style>", unsafe_allow_html=True)
+
 STATUS_ICON = {"ok": "🟢", "inconclusive": "🟡", "unavailable": "⚪", "error": "🔴"}
 
 page = st.sidebar.radio("ProofPixel", ["Home", "Verify", "Image Tools", "Compare", "Protect", "Help / Methodology"])
