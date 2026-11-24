@@ -12,4 +12,4 @@ ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 APP_VERSION = "1.0.0"
 
 # AI detector. VERIFY the model licence + model card before using in final submission.
-AI_MODEL_NAME = "Organika/sdxl-detector"
+AI_MODEL_NAME = "haywoodsloan/ai-image-detector-deploy"

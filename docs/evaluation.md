@@ -18,3 +18,22 @@ Model tested: Organika/sdxl-detector (Hugging Face). Scores are raw model output
 
 ## Conclusion
 ProofPixel treats the model output only as an indicator and never as a real/fake verdict.
+
+## Model comparison (same 5 images)
+
+| Image | Actual | Organika/sdxl-detector | umm-maybe/AI-image-detector | haywoodsloan/ai-image-detector-deploy |
+|---|---|---|---|---|
+| camera.jpg | real photo | human 0.977 (correct) | human 0.94 (correct) | real 0.998 (correct) |
+| screenshot.png | screenshot, not AI | human 0.983 (correct) | artificial 0.924 (wrong) | artificial 1.000 (wrong, false positive) |
+| ai.png | AI | human 0.9985 (wrong) | artificial 0.885 (correct) | artificial 1.000 (correct) |
+| ai2.png | AI | human 0.988 (wrong) | human 0.969 (wrong) | artificial 0.997 (correct) |
+| ai3.png | AI | human 1.000 (wrong) | human 1.000 (wrong) | artificial 0.999 (correct) |
+| Correct | | 2 of 5 | 2 of 5 | 4 of 5 |
+
+## Decision
+
+- Chosen model: haywoodsloan/ai-image-detector-deploy (4 of 5 correct on our test images).
+- Known error: a screenshot was flagged as AI (false positive).
+- Only 5 images were tested, so this is a small comparison and NOT an accuracy claim. The AI ground truth of the 3 AI images was not independently verified.
+- The AI detector result is an indicator, never a verdict.
+- TODO: check the model licence on its Hugging Face page and mention it in the report.
