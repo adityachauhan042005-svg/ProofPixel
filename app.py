@@ -216,15 +216,51 @@ elif page == "Protect":
 # ---------------------------------------------------------------- Help
 else:
     st.title("Help / Methodology")
+    st.markdown(
+        "ProofPixel never says an image is simply **real** or **fake**. "
+        "It shows separate pieces of evidence, each with its own limitation."
+    )
+
+    st.subheader("How to use")
     st.markdown("""
-**What ProofPixel checks**
-- **Hash (SHA-256):** identifies exact file bytes. Does not prove authorship or truth.
-- **Metadata (EXIF):** camera, date, software, GPS. Missing metadata is *not* proof of editing.
-- **Provenance (C2PA):** Content Credentials, if present and verifiable. No credential ≠ fake.
-- **AI-image detector:** a pretrained model's raw score, *not* a probability. Can be wrong.
-
-**Limitations:** compressed, resized, cropped or screenshotted images reduce accuracy.
-ProofPixel supports investigation; it must not be used alone to accuse anyone.
-
-**Privacy:** uploads are stored under random names, are not used to train any model.
+1. Open **Verify** and upload an image (JPG, PNG or WEBP).
+2. Choose which checks to run (the AI detector is optional and slower).
+3. Read each result card: summary, details and limitation.
+4. Download the PDF report to keep the evidence.
 """)
+
+    st.subheader("What each check does")
+    with st.expander("Hash (SHA-256)", expanded=True):
+        st.markdown("""
+**Does:** creates a fingerprint of the exact file bytes.
+**Use:** check if two files are byte-for-byte identical.
+**Limitation:** any change (resize, re-save, screenshot) gives a different hash. It does not prove who made the image or whether it is true.
+""")
+    with st.expander("Metadata (EXIF)", expanded=True):
+        st.markdown("""
+**Does:** reads camera, date, software and GPS fields if present.
+**Limitation:** missing metadata is *not* proof of editing, because many apps strip it. Metadata can also be edited or faked.
+""")
+    with st.expander("Provenance (C2PA Content Credentials)", expanded=True):
+        st.markdown("""
+**Does:** looks for signed Content Credentials that record how an image was made or edited.
+**Limitation:** no credential does *not* mean the image is fake. Most images today carry none, and credentials are lost when metadata is stripped.
+""")
+    with st.expander("AI-image detector", expanded=True):
+        st.markdown("""
+**Does:** runs a pretrained model that gives a raw score for "human" vs "artificial".
+**Limitation:** the score is *not* a probability. In our own testing the detector labelled several AI-generated images as "human" (false negatives), so a low AI score does not prove an image is genuine.
+""")
+
+    st.subheader("Image tools")
+    st.markdown("Convert, resize, crop, rotate, compress and combine images into a PDF. Several images can be processed at once and downloaded as a ZIP.")
+
+    st.subheader("General limitations")
+    st.markdown("""
+- Compressed, resized, cropped or screenshotted images reduce the accuracy of every check.
+- Checks are independent evidence, not a verdict.
+- ProofPixel supports investigation; it must not be used alone to accuse anyone.
+""")
+
+    st.subheader("Privacy")
+    st.markdown("Uploads are handled only to run the checks you request and are not used to train any model.")
