@@ -247,9 +247,15 @@ else:
 **Limitation:** no credential does *not* mean the image is fake. Most images today carry none, and credentials are lost when metadata is stripped.
 """)
     with st.expander("AI-image detector", expanded=True):
-        st.markdown("""
-**Does:** runs a pretrained model that gives a raw score for "human" vs "artificial".
-**Limitation:** the score is *not* a probability. In our own testing the detector labelled several AI-generated images as "human" (false negatives), so a low AI score does not prove an image is genuine.
+                st.markdown("""
+**Does:** runs a pretrained model (haywoodsloan/ai-image-detector-deploy, Apache-2.0) that gives a raw score for "real" vs "artificial".
+**Limitation:** the score is *not* a probability, and the detector can be wrong in both directions.
+
+**Our small test (5 images, same images for all models):**
+- The first model we tried (Organika/sdxl-detector) labelled all 3 AI images as "human" (false negatives), even with very high scores.
+- We compared 3 models and chose the one that got 4 of 5 images right.
+- It flagged a screenshot as AI (false positive), and screenshot results were inconsistent, so it is unreliable on screenshots.
+- This is a small comparison, **not an accuracy claim**. The ground truth of the AI images was not independently verified. Details are in `docs/evaluation.md`.
 """)
 
     st.subheader("Image tools")
