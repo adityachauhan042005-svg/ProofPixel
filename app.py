@@ -20,8 +20,20 @@ st.markdown("<style>" + (_P(__file__).parent / "ui" / "style.css").read_text(enc
 
 STATUS_ICON = {"ok": "🟢", "inconclusive": "🟡", "unavailable": "⚪", "error": "🔴"}
 
-page = st.sidebar.radio("ProofPixel", ["Home", "Verify", "Image Tools", "Compare", "Protect", "Help / Methodology"])
-st.sidebar.caption("Image-first media intelligence. Evidence, not verdicts.")
+def _go(target):
+    st.session_state["nav"] = target
+
+
+if "nav" not in st.session_state:
+    st.session_state["nav"] = "Home"
+page = st.session_state["nav"]
+_NAV_ITEMS = [("Home", "Home"), ("Verify", "Verify"), ("Image Tools", "Image Tools"),
+              ("Compare", "Compare"), ("Protect", "Protect"), ("Help / Methodology", "Help")]
+_cols = st.columns([2.4, 0.8, 0.8, 1.15, 1.0, 0.9, 0.7])
+_cols[0].markdown("<span id='pp-nav-marker'></span><div class='pp-brand'><span class='pp-logo'>&#10003;</span>ProofPixel</div>", unsafe_allow_html=True)
+for _c, (_key, _label) in zip(_cols[1:], _NAV_ITEMS):
+    _c.button(_label, key="nav_" + _key, on_click=_go, args=(_key,),
+              type="primary" if page == _key else "secondary", use_container_width=True)
 
 def make_zip(items):
     """items = list of (filename, bytes). Returns ZIP file bytes."""
@@ -34,65 +46,114 @@ def make_zip(items):
 
 # ---------------------------------------------------------------- Home
 if page == "Home":
-    st.title("🔍 ProofPixel")
-    st.subheader("AI-Powered Digital Media Intelligence, Authenticity & Protection")
-    st.write("Verify, understand and document digital images, then protect and work with them.")
-    st.info("Supported: JPG, PNG, WEBP (max 10 MB). ProofPixel never says an image is simply "
-            "'real' or 'fake'. It shows separate evidence and limitations.")
-    st.markdown("**Workflow:** Upload → Analyse → Compare → Protect → Document")
-    st.caption("Minor Project by <@1 ka naam> and <@2 ka naam>")
+    hl, hr = st.columns([1.1, 1], gap="large")
+    with hl:
+        st.markdown(
+            "<div class='pp-badge'>&#10024; Evidence, not verdicts</div>"
+            "<div class='pp-hero-h'>Know where an image <span class='pp-grad'>really comes from.</span></div>"
+            "<div class='pp-lead'>ProofPixel checks the file fingerprint, camera metadata, Content Credentials and AI signals, "
+            "then shows each result with its limits. No fake real or fake score.</div>",
+            unsafe_allow_html=True,
+        )
+        b1, b2, _sp = st.columns([1.15, 1, 1.1])
+        b1.button("Verify an image", type="primary", on_click=_go, args=("Verify",), key="cta_verify")
+        b2.button("How it works", on_click=_go, args=("Help / Methodology",), key="cta_help")
+        st.markdown(
+            "<div class='pp-checks'><span>&#10003; 4 independent checks</span><span>&#10003; PDF evidence report</span>"
+            "<span>&#10003; Runs locally</span></div>",
+            unsafe_allow_html=True,
+        )
+    with hr:
+        st.markdown(
+            "<div class='pp-demo'><div class='pp-demo-tag'>Example result</div>"
+            "<div class='pp-card2'><div class='pp-row'><span class='pp-ct'>Hash (SHA-256)</span><span class='pp-pill ok'>OK</span></div>"
+            "<div class='pp-sum'>Fingerprint of the exact file bytes.</div></div>"
+            "<div class='pp-card2'><div class='pp-row'><span class='pp-ct'>Metadata (EXIF)</span><span class='pp-pill ok'>OK</span></div>"
+            "<div class='pp-sum'>Camera and date found.</div></div>"
+            "<div class='pp-card2'><div class='pp-row'><span class='pp-ct'>C2PA Content Credentials</span><span class='pp-pill inc'>Inconclusive</span></div>"
+            "<div class='pp-sum'>No credential found. This is not proof of anything.</div></div>"
+            "<div class='pp-card2'><div class='pp-row'><span class='pp-ct'>AI-image detector</span><span class='pp-pill ok'>OK</span></div>"
+            "<div class='pp-sum'>Raw model score, an indicator only.</div></div></div>",
+            unsafe_allow_html=True,
+        )
+    st.markdown(
+        "<div class='pp-h2'>Four checks, one clear picture</div>"
+        "<div class='pp-lead' style='margin-top:.2rem'>Each check is separate evidence, with its own limitation.</div>"
+        "<div class='pp-grid'>"
+        "<div class='pp-card'><div class='pp-ic i1'>#</div><h4>Hash</h4><p>SHA-256 and perceptual hash identify the exact file and look-alikes.</p></div>"
+        "<div class='pp-card'><div class='pp-ic i2'>&#127991;</div><h4>Metadata</h4><p>Camera, date and software tags. Missing data is not proof of editing.</p></div>"
+        "<div class='pp-card'><div class='pp-ic i3'>&#128737;</div><h4>Provenance</h4><p>C2PA Content Credentials, when present and verifiable.</p></div>"
+        "<div class='pp-card'><div class='pp-ic i4'>&#10024;</div><h4>AI detector</h4><p>A raw model score, clearly marked as an indicator only.</p></div>"
+        "</div>"
+        "<div class='pp-foot'><span>Team ProofPixel (CSE_043) &middot; Aditya and Sumit Dwivedi &middot; Delhi Technical Campus &middot; ES-451</span>"
+        "<span>Evidence, not verdicts.</span></div>",
+        unsafe_allow_html=True,
+    )
 
 
 # ---------------------------------------------------------------- Verify
 elif page == "Verify":
-    st.title("Upload & Analysis")
-    up = st.file_uploader("Upload an image", type=["jpg", "jpeg", "png", "webp"])
-    use_ai = st.checkbox("Run AI-image detector (slow the first time: model download)", value=True)
-
-    if up is not None:
-        data = up.getvalue()
-        if st.button("Analyse", type="primary"):
-            try:
-                with st.spinner("Analysing..."):
-                    st.session_state["result"] = run_all(data, up.name, run_ai=use_ai)
-                    st.session_state["image"] = data
-            except ValidationError as e:
-                st.session_state.pop("result", None)
-                st.error(f"Rejected: {e}")
-
-    res = st.session_state.get("result")
-    if res:
-        img = st.session_state["image"]
-        c1, c2 = st.columns([1, 2])
-        with c1:
-            st.image(img, caption=res["file"]["original_name"], use_container_width=True)
-        with c2:
+    import html as _h
+    st.markdown("<div class='pp-h1'>Verify an image</div><div class='pp-lead' style='margin-top:.3rem'>Upload one image to run all checks.</div>", unsafe_allow_html=True)
+    left, right = st.columns([1, 1.5], gap="large")
+    with left:
+        up = st.file_uploader("Upload an image", type=["jpg", "jpeg", "png", "webp"])
+        use_ai = st.checkbox("Run AI-image detector (slow the first time: model download)", value=True)
+        if up is not None:
+            data = up.getvalue()
+            if st.button("Analyse", type="primary"):
+                try:
+                    with st.spinner("Analysing..."):
+                        st.session_state["result"] = run_all(data, up.name, run_ai=use_ai)
+                        st.session_state["image"] = data
+                except ValidationError as e:
+                    st.session_state.pop("result", None)
+                    st.error(f"Rejected: {e}")
+        res = st.session_state.get("result")
+        if res:
+            img = st.session_state["image"]
             f = res["file"]
-            st.markdown(f"**Report ID:** `{res['report_id']}`  \n**Analysed:** {res['analysed_at']}")
-            st.markdown(f"**Format:** {f['format']} | **Size:** {f['width']}x{f['height']} | {f['size_bytes']} bytes")
-            st.markdown("**SHA-256:**")
-            st.code(f["sha256"])
-            if f["extension_mismatch"]:
-                st.warning("File extension does not match actual content type.")
-            st.success(f"**Overall:** {res['overall']}")
-
-        st.subheader("Results by verification layer")
-        cols = st.columns(len(res["findings"]))
-        for col, fd in zip(cols, res["findings"]):
-            with col:
-                with st.container(border=True):
-                    st.markdown(f"### {STATUS_ICON.get(fd['status'], '')} {fd['module']}")
-                    st.caption(f"Status: {fd['status']}")
-                    st.write(fd["summary"])
-                    if fd["details"]:
-                        with st.expander("Details"):
-                            st.json(fd["details"])
-                    if fd["limitation"]:
-                        st.caption("⚠️ " + fd["limitation"])
-
-        pdf = build_pdf(res, img)
-        st.download_button("📄 Download PDF report", pdf,
-                           file_name=f"ProofPixel_{res['report_id']}.pdf", mime="application/pdf")
+            st.image(img, use_container_width=True)
+            st.markdown(
+                f"<div class='pp-file'><b>{_h.escape(str(f['original_name']))}</b><br>"
+                f"{_h.escape(str(f['format']))} &middot; {f['width']}x{f['height']} &middot; {f['size_bytes'] // 1024} KB</div>",
+                unsafe_allow_html=True,
+            )
+            pdf = build_pdf(res, img)
+            st.download_button("Download PDF report", pdf, file_name=f"ProofPixel_{res['report_id']}.pdf", mime="application/pdf")
+    res = st.session_state.get("result")
+    with right:
+        if not res:
+            st.markdown("<div class='pp-empty'>Results will appear here after you upload an image and press Analyse.</div>", unsafe_allow_html=True)
+        else:
+            f = res["file"]
+            tone = "warn" if "possible AI" in res["overall"] else "info"
+            st.markdown(f"<div class='pp-overall {tone}'><b>Overall:</b> {_h.escape(str(res['overall']))}</div>", unsafe_allow_html=True)
+            st.markdown(
+                f"<div class='pp-meta'>Report ID <b>{_h.escape(str(res['report_id']))}</b> &middot; Analysed {_h.escape(str(res['analysed_at']))}</div>",
+                unsafe_allow_html=True,
+            )
+            mism = "<div class='pp-lim'>File extension does not match actual content type.</div>" if f["extension_mismatch"] else ""
+            st.markdown(
+                "<div class='pp-card2'><div class='pp-row'><span class='pp-ct'>Hash (SHA-256)</span><span class='pp-pill ok'>OK</span></div>"
+                "<div class='pp-sum'>Computed from the exact file bytes.</div>"
+                f"<div class='pp-code'>{_h.escape(str(f['sha256']))}</div>"
+                "<div class='pp-lim'>Identifies this exact file only. It does not prove authorship or truth.</div>"
+                f"{mism}</div>",
+                unsafe_allow_html=True,
+            )
+            for fd in res["findings"]:
+                cls = {"ok": "ok", "inconclusive": "inc", "unavailable": "na", "error": "err"}.get(fd["status"], "na")
+                lim = f"<div class='pp-lim'>{_h.escape(str(fd['limitation']))}</div>" if fd["limitation"] else ""
+                st.markdown(
+                    f"<div class='pp-card2'><div class='pp-row'><span class='pp-ct'>{_h.escape(str(fd['module']))}</span>"
+                    f"<span class='pp-pill {cls}'>{_h.escape(str(fd['status']))}</span></div>"
+                    f"<div class='pp-sum'>{_h.escape(str(fd['summary']))}</div>{lim}</div>",
+                    unsafe_allow_html=True,
+                )
+                if fd["details"]:
+                    with st.expander("Details: " + str(fd["module"])):
+                        st.json(fd["details"])
 
 
 # ---------------------------------------------------------------- Image Tools
