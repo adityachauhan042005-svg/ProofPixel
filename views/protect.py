@@ -14,7 +14,7 @@ def _status_card(title, meta):
             % (esc(title), len(meta["tags"]), gps))
 
 
-def _metadata_tab():
+def _metadata_section():
     left, right = st.columns([1, 1.3], gap="large")
     with left:
         up = st.file_uploader("Upload image", type=TYPES, key="prot")
@@ -43,7 +43,7 @@ def _clear_watermark():
     st.session_state.pop("wm_out", None)
 
 
-def _watermark_tab():
+def _watermark_section():
     left, right = st.columns([1, 1.3], gap="large")
     with left:
         # changing either file removes the old result
@@ -78,11 +78,24 @@ def _watermark_tab():
         show("<div class='pp-lim'>Watermarking supports attribution but cannot guarantee copy protection.</div>")
 
 
+# (section name, button label)
+_SECTIONS = [("Metadata", "\U0001F9F9 Remove metadata"), ("Watermark", "\U0001F4A7 Watermark")]
+
+
+def _pick(name):
+    st.session_state["protect_tool"] = name
+
+
 def render():
     page_header("Protect", "Creates new copies. Your original stays unchanged.")
-    tab_meta, tab_wm = st.tabs(["\U0001F9F9 Remove metadata", "\U0001F4A7 Watermark"])
-    with tab_meta:
-        _metadata_tab()
-    with tab_wm:
-        _watermark_tab()
+    active = st.session_state.setdefault("protect_tool", "Metadata")
+    cols = st.columns([1.3, 1.3, 3.4])
+    cols[0].markdown("<span class='pp-chip-marker'></span>", unsafe_allow_html=True)
+    for col, (name, label) in zip(cols, _SECTIONS):
+        col.button(label, key="protect_" + name, on_click=_pick, args=(name,),
+                   type="primary" if active == name else "secondary", use_container_width=True)
+    if active == "Watermark":
+        _watermark_section()
+    else:
+        _metadata_section()
     st.button("Check a file on the Verify page →", key="to_verify", on_click=go, args=("Verify",))

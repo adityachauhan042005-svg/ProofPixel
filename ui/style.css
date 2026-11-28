@@ -112,6 +112,3 @@ div[data-testid="stHorizontalBlock"]:has(.pp-chip-marker) button { border-radius
 .pp-lim { background: #FFF9EB; border-left: 3px solid #F59E0B; border-radius: 8px; padding: 8px 12px; color: #92400E; font-size: .85rem; margin: 6px 0; }
 .pp-kv { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #E2E8F0; font-size: .92rem; }
 .pp-kv span { color: #55637A; } .pp-kv b { text-align: right; word-break: break-word; }
-
-/* tabs */
-[data-testid="stTabs"] button p { font-weight: 700; font-size: 1rem; }
