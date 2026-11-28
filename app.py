@@ -11,6 +11,7 @@ from modules import comparison, image_tools
 from modules.metadata import strip_metadata
 from modules.report_generator import build_pdf
 from modules.upload_validator import ValidationError
+from modules.forensics import error_level_analysis
 from modules.watermark import POSITIONS as WM_POSITIONS, add_watermark
 from services.analysis_service import run_all
 
@@ -155,6 +156,26 @@ elif page == "Verify":
                 if fd["details"]:
                     with st.expander("Details: " + str(fd["module"])):
                         st.json(fd["details"])
+            st.markdown("<div class='pp-h2' style='font-size:1.3rem;margin-top:1.2rem'>Manipulation indicators</div>", unsafe_allow_html=True)
+            if st.button("Run manipulation check (ELA heatmap)", key="run_ela"):
+                with st.spinner("Running ELA..."):
+                    st.session_state["ela"] = error_level_analysis(st.session_state["image"])
+                    st.session_state["ela_for"] = res["report_id"]
+            ela = st.session_state.get("ela")
+            if ela and st.session_state.get("ela_for") == res["report_id"]:
+                ela_cls = "ok" if ela["status"] == "ok" else "inc"
+                st.markdown(
+                    f"<div class='pp-card2'><div class='pp-row'><span class='pp-ct'>{_h.escape(ela['module'])}</span>"
+                    f"<span class='pp-pill {ela_cls}'>{_h.escape(ela['status'])}</span></div>"
+                    f"<div class='pp-sum'>{_h.escape(ela['summary'])}</div>"
+                    f"<div class='pp-lim'>{_h.escape(ela['limitation'])}</div></div>",
+                    unsafe_allow_html=True,
+                )
+                ela_a, ela_b = st.columns(2)
+                ela_a.image(ela["heatmap"], caption="ELA heatmap")
+                ela_b.image(ela["overlay"], caption="Overlay on image")
+                with st.expander("Details: ELA"):
+                    st.json(ela["details"])
 
 
 # ---------------------------------------------------------------- Image Tools
