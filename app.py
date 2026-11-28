@@ -11,6 +11,7 @@ from modules import comparison, image_tools
 from modules.metadata import strip_metadata
 from modules.report_generator import build_pdf
 from modules.upload_validator import ValidationError
+from modules.watermark import POSITIONS as WM_POSITIONS, add_watermark
 from services.analysis_service import run_all
 
 st.set_page_config(page_title="ProofPixel", page_icon="🔍", layout="wide")
@@ -265,13 +266,39 @@ elif page == "Compare":
 
 # ---------------------------------------------------------------- Protect
 elif page == "Protect":
-    st.title("Protect: remove metadata")
-    st.caption("Creates a NEW copy without EXIF/GPS. Your original stays unchanged.")
-    up = st.file_uploader("Upload image", type=["jpg", "jpeg", "png", "webp"], key="prot")
-    if up and st.button("Remove metadata"):
-        clean = strip_metadata(up.getvalue())
-        st.success("Metadata removed from the copy.")
-        st.download_button("Download clean copy", clean, file_name=f"clean_{up.name}")
+    st.markdown("<div class='pp-h1'>Protect</div><div class='pp-lead' style='margin-top:.3rem'>Creates NEW copies. Your original stays unchanged.</div>", unsafe_allow_html=True)
+    tab_meta, tab_wm = st.tabs(["Remove metadata", "Watermark"])
+    with tab_meta:
+        up = st.file_uploader("Upload image", type=["jpg", "jpeg", "png", "webp"], key="prot")
+        if up and st.button("Remove metadata"):
+            clean = strip_metadata(up.getvalue())
+            st.success("Metadata removed from the copy.")
+            st.download_button("Download clean copy", clean, file_name=f"clean_{up.name}")
+    with tab_wm:
+        wup = st.file_uploader("Upload image to watermark", type=["jpg", "jpeg", "png", "webp"], key="wm_up")
+        wtext = st.text_input("Watermark text", "ProofPixel")
+        w1, w2, w3 = st.columns(3)
+        wpos = w1.selectbox("Position", WM_POSITIONS, index=4)
+        wop = w2.slider("Opacity", 0.1, 1.0, 0.5)
+        wsize = w3.slider("Size (% of width)", 2, 20, 6)
+        wcreator = st.text_input("Creator name (saved in metadata, optional)")
+        wcopy = st.text_input("Copyright text (saved in metadata, optional)")
+        wlogo = st.file_uploader("Logo image (optional)", type=["png", "jpg", "jpeg", "webp"], key="wm_logo")
+        if wup and st.button("Apply watermark", type="primary"):
+            try:
+                st.session_state["wm_out"] = add_watermark(
+                    wup.getvalue(), wtext, wpos, wop, wsize,
+                    logo_bytes=wlogo.getvalue() if wlogo else None,
+                    creator=wcreator, copyright_text=wcopy)
+                st.session_state["wm_name"] = "watermarked_" + wup.name.rsplit(".", 1)[0] + ".png"
+            except Exception as e:
+                st.session_state.pop("wm_out", None)
+                st.error(f"Could not apply watermark: {e}")
+        if st.session_state.get("wm_out"):
+            st.image(st.session_state["wm_out"], use_container_width=True)
+            st.download_button("Download watermarked copy", st.session_state["wm_out"],
+                               file_name=st.session_state.get("wm_name", "watermarked.png"), mime="image/png")
+        st.caption("Watermarking supports attribution but cannot guarantee copy protection.")
 
 
 # ---------------------------------------------------------------- Help
