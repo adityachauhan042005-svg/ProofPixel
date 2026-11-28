@@ -1,6 +1,7 @@
 """Verify page: upload one image, run all checks, read the evidence cards, download the PDF report."""
 import streamlit as st
 
+from modules.forensics import error_level_analysis
 from modules.hashing import sha256_hex
 from modules.report_generator import build_pdf
 from modules.upload_validator import ValidationError
@@ -22,6 +23,28 @@ def _finding_card(fd):
     limit = "<div class='pp-lim'>" + esc(fd["limitation"]) + "</div>" if fd["limitation"] else ""
     return ("<div class='pp-card2'><div class='pp-row'><span class='pp-ct'>" + esc(fd["module"]) + "</span>"
             + pill(fd["status"]) + "</div><div class='pp-sum'>" + esc(fd["summary"]) + "</div>" + limit + "</div>")
+
+
+def _ela_section(report_id):
+    """Optional manipulation check. The heatmap is shown only for the report it was made for."""
+    show("<div class='pp-h2 pp-h3'>Manipulation indicators</div>"
+         "<div class='pp-meta'>Optional ELA heatmap. It is shown here only and is not part of the PDF report.</div>")
+    if st.button("\U0001F525 Run manipulation check (ELA heatmap)", key="run_ela"):
+        st.session_state.pop("ela", None)
+        try:
+            with st.spinner("Running ELA..."):
+                st.session_state["ela"] = error_level_analysis(st.session_state["image"])
+                st.session_state["ela_for"] = report_id
+        except Exception as e:  # an optional check must not break the page
+            st.error("ELA could not run: %s" % e)
+    ela = st.session_state.get("ela")
+    if ela and st.session_state.get("ela_for") == report_id:
+        show(_finding_card(ela))
+        a, b = st.columns(2)
+        a.image(ela["heatmap"], caption="ELA heatmap", use_container_width=True)
+        b.image(ela["overlay"], caption="Overlay on image", use_container_width=True)
+        with st.expander("Details: ELA"):
+            st.json(ela["details"])
 
 
 def render():
@@ -68,3 +91,4 @@ def render():
             if fd["details"]:
                 with st.expander("Details: " + str(fd["module"])):
                     st.json(fd["details"])
+        _ela_section(res["report_id"])

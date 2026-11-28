@@ -54,6 +54,7 @@ div[data-testid="stHorizontalBlock"]:has(.pp-chip-marker) button { border-radius
 .pp-h1 { font-size: 2.2rem; font-weight: 800; color: #0F172A; letter-spacing: -.6px; }
 .pp-h2 { font-size: 1.8rem; font-weight: 800; color: #0F172A; margin: 2.2rem 0 .4rem; }
 .pp-center { text-align: center; }
+.pp-h2.pp-h3 { font-size: 1.3rem; margin-top: 1.4rem; }
 .pp-lead { color: #55637A; font-size: 1.1rem; line-height: 1.6; max-width: 560px; margin: 1rem 0 1.4rem; }
 .pp-sublead { margin-top: .3rem; max-width: 760px; }
 .pp-badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.8); color: #4F46E5; font-weight: 600; font-size: .85rem; margin: 1.2rem 0 1rem; }
@@ -67,6 +68,9 @@ div[data-testid="stHorizontalBlock"]:has(.pp-chip-marker) button { border-radius
 [data-testid="stColumn"]:has(.pp-float-marker) button, [data-testid="column"]:has(.pp-float-marker) button {
   justify-content: flex-start; text-align: left; min-height: 72px; padding: .8rem 1.2rem; border-radius: 18px !important;
   border: 1px solid #fff !important; box-shadow: 0 10px 30px rgba(99,102,241,.16); animation: pp-float 5s ease-in-out infinite; }
+/* Streamlit centres the text inside a button; align the check cards to the left */
+[data-testid="stColumn"]:has(.pp-float-marker) button > div,
+[data-testid="column"]:has(.pp-float-marker) button > div { width: 100%; justify-content: flex-start; text-align: left; }
 @keyframes pp-float { 0%, 100% { margin-top: 0; } 50% { margin-top: -5px; } }
 
 /* cards */
@@ -108,3 +112,6 @@ div[data-testid="stHorizontalBlock"]:has(.pp-chip-marker) button { border-radius
 .pp-lim { background: #FFF9EB; border-left: 3px solid #F59E0B; border-radius: 8px; padding: 8px 12px; color: #92400E; font-size: .85rem; margin: 6px 0; }
 .pp-kv { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #E2E8F0; font-size: .92rem; }
 .pp-kv span { color: #55637A; } .pp-kv b { text-align: right; word-break: break-word; }
+
+/* tabs */
+[data-testid="stTabs"] button p { font-weight: 700; font-size: 1rem; }

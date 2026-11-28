@@ -15,7 +15,7 @@ _STEPS = [("1", "Upload", "Add a JPG, PNG or WEBP image."),
 _TOOLS = [("✅", "Verify", "Run all checks and get a PDF report.", "Verify"),
           ("\U0001F6E0️", "Image Tools", "Convert, resize, crop, rotate and compress.", "Image Tools"),
           ("\U0001F500", "Compare", "See where two images differ.", "Compare"),
-          ("\U0001F512", "Protect", "Remove hidden metadata before sharing.", "Protect")]
+          ("\U0001F512", "Protect", "Remove hidden metadata or add a watermark.", "Protect")]
 
 
 def render():

@@ -33,6 +33,13 @@ def render():
         with st.expander("%s %s" % (icon, title), expanded=True):
             show("<div class='pp-sum'>%s</div><div class='pp-lim'>%s</div>" % (does, limit))
 
+    with st.expander("\U0001F525 Manipulation indicators (ELA, optional)", expanded=True):
+        show("<div class='pp-sum'>Re-saves the image as JPEG and shows where the re-save error differs, as a heatmap. "
+             "Run it from the Verify page after Analyse. It is not included in the PDF report.</div>"
+             "<div class='pp-lim'>ELA is an indicator, not proof of editing. Compression, resizing, screenshots and "
+             "re-saving also change error levels. Results are most meaningful for JPEG files, and the threshold is "
+             "not calibrated.</div>")
+
     st.subheader("Our small detector test (5 images, same images for all models)")
     st.markdown("""
 - The first model we tried (Organika/sdxl-detector) labelled all 3 AI images as "human", even with very high scores.
@@ -45,6 +52,11 @@ def render():
     st.markdown("Convert, resize, crop, rotate, compress and combine images into a PDF. "
                 "Most tools accept several images and give a ZIP; crop works on one image.")
     st.button("Open Image Tools →", key="help_tools", on_click=go, args=("Image Tools",))
+
+    st.subheader("Protect")
+    st.markdown("Remove metadata from a copy, or add a text or logo watermark with optional creator and "
+                "copyright details. Watermarking supports attribution but cannot guarantee copy protection.")
+    st.button("Open Protect \u2192", key="help_protect", on_click=go, args=("Protect",))
 
     st.subheader("General limitations")
     st.markdown("""
