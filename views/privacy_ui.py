@@ -3,6 +3,7 @@ import io
 import streamlit as st
 from PIL import Image, ImageDraw, ImageOps
 
+from ui.components import is_valid
 from modules.privacy import (LIMITATION, detect_faces, redact_regions,
                              remove_selected_metadata, scan_metadata_privacy)
 
@@ -13,6 +14,8 @@ def privacy_section():
                               key="privacy_upload")
     if upload is None:
         st.caption(LIMITATION)
+        return
+    if not is_valid(upload):
         return
     data = upload.getvalue()
     try:

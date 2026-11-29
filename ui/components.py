@@ -58,6 +58,21 @@ def page_header(title, lead):
     show("<div class='pp-h1'>%s</div><div class='pp-lead pp-sublead'>%s</div>" % (esc(title), esc(lead)))
 
 
+def _set_state(key, value):
+    st.session_state[key] = value
+
+
+def chips(state_key, options, widths=None):
+    """A row of pill buttons. options = [(name, label)]. Returns the chosen name."""
+    active = st.session_state.setdefault(state_key, options[0][0])
+    cols = st.columns(widths or len(options))
+    cols[0].markdown("<span class='pp-chip-marker'></span>", unsafe_allow_html=True)
+    for col, (name, label) in zip(cols, options):
+        col.button(label, key="%s_%s" % (state_key, name), on_click=_set_state, args=(state_key, name),
+                   type="primary" if active == name else "secondary", use_container_width=True)
+    return active
+
+
 def empty(text):
     show("<div class='pp-empty'>%s</div>" % esc(text))
 

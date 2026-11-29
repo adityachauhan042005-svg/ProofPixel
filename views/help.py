@@ -40,6 +40,13 @@ def render():
              "re-saving also change error levels. Results are most meaningful for JPEG files, and the threshold is "
              "not calibrated.</div>")
 
+    st.subheader("More tools on the Verify page")
+    st.markdown("""
+- **Explain:** offline, rule-based help text. It is not a chatbot and gives no verdict.
+- **Caption:** a machine-written draft from the BLIP model. It can be wrong, so check and edit it. It is not evidence about authenticity. The first run downloads a large model.
+- **Similarity:** compares the image with reference images you upload, using perceptual hashes. A similar result is an indicator, not proof that two files are related. It is not part of the PDF report.
+""")
+
     st.subheader("Our small detector test (5 images, same images for all models)")
     st.markdown("""
 - The first model we tried (Organika/sdxl-detector) labelled all 3 AI images as "human", even with very high scores.
@@ -49,14 +56,22 @@ def render():
 """)
 
     st.subheader("Image tools")
-    st.markdown("Convert, resize, crop, rotate, compress and combine images into a PDF. "
-                "Most tools accept several images and give a ZIP; crop works on one image.")
+    st.markdown("Convert, resize, crop, rotate, compress, combine images into a PDF, or turn PDF pages into images. "
+                "Several tools accept many images and give a ZIP; crop works on one image.")
     st.button("Open Image Tools →", key="help_tools", on_click=go, args=("Image Tools",))
 
     st.subheader("Protect")
     st.markdown("Remove metadata from a copy, or add a text or logo watermark with optional creator and "
                 "copyright details. Watermarking supports attribution but cannot guarantee copy protection.")
+    st.markdown("**Privacy scan** lists sensitive EXIF fields, removes the ones you choose, and can blur or mask areas. "
+                "Face detection can miss faces, and visible content must be checked by a person.")
     st.button("Open Protect \u2192", key="help_protect", on_click=go, args=("Protect",))
+
+    st.subheader("Library and report lookup")
+    st.markdown("Group images into cases and search them by fingerprint. Each PDF report has a QR code; paste its text "
+                "or the Report ID on the Library page. Lookup works only on the computer that made the report. "
+                "A match does not prove the PDF was not edited or that the image is true.")
+    st.button("Open Library \u2192", key="help_library", on_click=go, args=("Library",))
 
     st.subheader("General limitations")
     st.markdown("""
@@ -65,4 +80,7 @@ def render():
 - ProofPixel supports investigation; it must not be used alone to accuse anyone.
 """)
     st.subheader("Privacy")
-    st.markdown("Uploads are used only to run the checks you request and are not used to train any model.")
+    st.markdown("Uploads are used to run what you request and are not used to train any model. "
+                "A local database on this computer (data/proofpixel.db) keeps some records: for cases, the case name, "
+                "notes, file names and fingerprints; for each PDF report prepared on the Verify page, the report ID, "
+                "time, file name, SHA-256 and overall summary. The Library does not store the image files.")

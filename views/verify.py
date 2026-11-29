@@ -9,7 +9,7 @@ from modules.upload_validator import ValidationError
 from services.analysis_service import run_all
 from views.explain_ui import explain_section
 from views.caption_ui import caption_section
-from ui.components import TYPES, empty, esc, page_header, pill, show
+from ui.components import TYPES, chips, empty, esc, page_header, pill, show
 
 
 def _hash_card(f):
@@ -86,6 +86,11 @@ def _similarity_section(report_id):
         st.table(rows)
 
 
+# optional tools shown below the results: (name, button label)
+_EXTRAS = [("Explain", "\U0001F4AC Explain"), ("Caption", "\U0001F4DD Caption"),
+           ("ELA", "\U0001F525 ELA heatmap"), ("Similarity", "\U0001F50D Similarity")]
+
+
 def render():
     page_header("Verify an image", "Upload one image to run all checks.")
     left, right = st.columns([1, 1.5], gap="large")
@@ -130,7 +135,13 @@ def render():
             if fd["details"]:
                 with st.expander("Details: " + str(fd["module"])):
                     st.json(fd["details"])
-        explain_section(res)
-        caption_section(res["report_id"], st.session_state["image"])
-        _ela_section(res["report_id"])
-        _similarity_section(res["report_id"])
+        show("<div class='pp-h2 pp-h3'>More tools for this image</div>")
+        extra = chips("verify_extra", _EXTRAS)
+        if extra == "Caption":
+            caption_section(res["report_id"], st.session_state["image"])
+        elif extra == "ELA":
+            _ela_section(res["report_id"])
+        elif extra == "Similarity":
+            _similarity_section(res["report_id"])
+        else:
+            explain_section(res)
