@@ -5,7 +5,7 @@ Run:  python -m streamlit run app.py
 import streamlit as st
 
 from ui.components import current_page, footer, load_css, navbar
-from views import compare, help, home, image_tools, protect, verify
+from views import compare, help, home, image_tools, library, protect, verify
 
 # page key -> render function. A new page = one line here + one line in NAV_ITEMS.
 PAGES = {
@@ -14,6 +14,7 @@ PAGES = {
     "Image Tools": image_tools.render,
     "Compare": compare.render,
     "Protect": protect.render,
+    "Library": library.library_page,
     "Help / Methodology": help.render,
 }
 
