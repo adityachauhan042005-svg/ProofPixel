@@ -4,6 +4,7 @@ import streamlit as st
 from modules.forensics import error_level_analysis
 from modules.hashing import sha256_hex
 from modules.report_generator import build_pdf
+from modules.similarity import LIMITATION as SIM_LIMITATION, compare_to_references, dhash, hash_hex, phash
 from modules.upload_validator import ValidationError
 from services.analysis_service import run_all
 from ui.components import TYPES, empty, esc, page_header, pill, show
@@ -45,6 +46,42 @@ def _ela_section(report_id):
         b.image(ela["overlay"], caption="Overlay on image", use_container_width=True)
         with st.expander("Details: ELA"):
             st.json(ela["details"])
+
+
+def _similarity_section(report_id):
+    """Optional: compare this image with reference images the user provides."""
+    show("<div class='pp-h2 pp-h3'>Similarity check</div>"
+         "<div class='pp-meta'>Optional. Upload reference images to see if this image looks like any of them. "
+         "It is shown here only and is not part of the PDF report.</div>")
+    refs = st.file_uploader("Reference images", type=TYPES, accept_multiple_files=True, key="sim_refs")
+    if refs and st.button("\U0001F50D Find similar images", key="run_sim"):
+        st.session_state.pop("sim", None)
+        try:
+            with st.spinner("Comparing..."):
+                st.session_state["sim"] = compare_to_references(
+                    st.session_state["image"], [(f.name, f.getvalue()) for f in refs])
+                st.session_state["sim_for"] = report_id
+        except Exception as e:  # an optional check must not break the page
+            st.error("Similarity check could not run: %s" % e)
+    sim = st.session_state.get("sim")
+    if sim and st.session_state.get("sim_for") == report_id:
+        img = st.session_state["image"]
+        summary = ("This image: pHash %s, dHash %s. The best match is listed first."
+                   % (hash_hex(phash(img)), hash_hex(dhash(img))))
+        show("<div class='pp-card2'><div class='pp-row'><span class='pp-ct'>Similarity and reuse</span>" + pill("ok")
+             + "</div><div class='pp-sum'>" + esc(summary) + "</div>"
+             "<div class='pp-lim'>" + esc(SIM_LIMITATION) + "</div></div>")
+        rows = []
+        for r in sim:
+            rows.append({
+                "File": r["name"],
+                "Assessment": r["assessment"],
+                "Similarity %": "-" if r["similarity_percent"] is None else r["similarity_percent"],
+                "pHash distance": "-" if r["phash_distance"] is None else r["phash_distance"],
+                "dHash distance": "-" if r["dhash_distance"] is None else r["dhash_distance"],
+                "Identical file": "Yes" if r["identical_file"] else "No",
+            })
+        st.table(rows)
 
 
 def render():
@@ -92,3 +129,4 @@ def render():
                 with st.expander("Details: " + str(fd["module"])):
                     st.json(fd["details"])
         _ela_section(res["report_id"])
+        _similarity_section(res["report_id"])
