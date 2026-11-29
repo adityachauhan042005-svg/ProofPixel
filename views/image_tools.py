@@ -5,12 +5,14 @@ import streamlit as st
 from PIL import Image
 
 from modules import image_tools
+from modules.pdf_tools import pdf_page_count, pdf_to_images
 from ui.components import TYPES, empty, extension_of, go, is_valid, make_zip, page_header, show
 
 # (tool name, button label)
 _TOOLS = [("Convert", "\U0001F504 Convert"), ("Resize", "\U0001F4D0 Resize"), ("Crop", "✂️ Crop"),
           ("Rotate", "\U0001F501 Rotate"), ("Compress", "\U0001F5DC️ Compress"),
-          ("PDF", "\U0001F4C4 Images to PDF")]
+          ("PDF", "\U0001F4C4 Images to PDF"),
+          ("PDFPages", "\U0001F4D1 PDF to Images")]
 
 
 def _pick(name):
@@ -67,6 +69,35 @@ def _crop(files):
                    lambda d: image_tools.crop_image(d, int(left), int(top), int(right), int(bottom)))
 
 
+def _pdf_pages(pdf_file):
+    """PDF to images: render every page of one PDF as PNG or JPEG."""
+    if pdf_file is None:
+        empty("Upload a PDF to extract its pages as images.")
+        return
+    data = pdf_file.getvalue()
+    try:
+        count = pdf_page_count(data)
+    except (ValueError, RuntimeError) as e:
+        st.error("Could not read the PDF: %s" % e)
+        return
+    st.caption("%s: %d page(s)" % (pdf_file.name, count))
+    c1, c2 = st.columns(2)
+    fmt = c1.selectbox("Image format", ["PNG", "JPEG"])
+    dpi = c2.slider("Quality (DPI)", 72, 300, 150)
+    if st.button("Extract pages", type="primary"):
+        try:
+            with st.spinner("Rendering pages..."):
+                pages = pdf_to_images(data, fmt, dpi)
+        except (ValueError, RuntimeError) as e:
+            st.error("Could not extract pages: %s" % e)
+            return
+        stem = _stem(pdf_file.name)
+        results = [("%s_%s" % (stem, name), img) for name, img in pages]
+        if len(results) > 1:
+            st.image(results[0][1], caption="Preview: page 1")
+        _deliver(results, "pdf_pages")
+
+
 def render():
     page_header("Image Tools", "Convert, resize, crop, rotate and compress. Your original files stay unchanged.")
     active = st.session_state.setdefault("tool", "Convert")
@@ -78,8 +109,16 @@ def render():
 
     left, right = st.columns([1, 1.3], gap="large")
     with left:
-        files = st.file_uploader("Upload image(s)", type=TYPES, accept_multiple_files=True)
+        if active == "PDFPages":
+            pdf_file = st.file_uploader("Upload a PDF", type=["pdf"], key="pdf_up")
+            files = None
+        else:
+            pdf_file = None
+            files = st.file_uploader("Upload image(s)", type=TYPES, accept_multiple_files=True)
     with right:
+        if active == "PDFPages":
+            _pdf_pages(pdf_file)
+            return
         if not files:
             empty("Upload one or more images to use the selected tool.")
             return
