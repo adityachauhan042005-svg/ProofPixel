@@ -1,5 +1,6 @@
 """Protect page: remove metadata, or add a watermark and creator info. Originals are never changed."""
 import streamlit as st
+from views.privacy_ui import privacy_section
 
 from modules.metadata import extract_metadata, strip_metadata
 from modules.watermark import POSITIONS, add_watermark
@@ -79,7 +80,7 @@ def _watermark_section():
 
 
 # (section name, button label)
-_SECTIONS = [("Metadata", "\U0001F9F9 Remove metadata"), ("Watermark", "\U0001F4A7 Watermark")]
+_SECTIONS = [("Metadata", "\U0001F9F9 Remove metadata"), ("Watermark", "\U0001F4A7 Watermark"), ("Privacy", "\U0001F512 Privacy scan")]
 
 
 def _pick(name):
@@ -89,13 +90,15 @@ def _pick(name):
 def render():
     page_header("Protect", "Creates new copies. Your original stays unchanged.")
     active = st.session_state.setdefault("protect_tool", "Metadata")
-    cols = st.columns([1.3, 1.3, 3.4])
+    cols = st.columns([1.3, 1.3, 1.3, 2.1])
     cols[0].markdown("<span class='pp-chip-marker'></span>", unsafe_allow_html=True)
     for col, (name, label) in zip(cols, _SECTIONS):
         col.button(label, key="protect_" + name, on_click=_pick, args=(name,),
                    type="primary" if active == name else "secondary", use_container_width=True)
     if active == "Watermark":
         _watermark_section()
+    elif active == "Privacy":
+        privacy_section()
     else:
         _metadata_section()
     st.button("Check a file on the Verify page →", key="to_verify", on_click=go, args=("Verify",))
