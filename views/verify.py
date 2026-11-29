@@ -8,6 +8,7 @@ from modules.similarity import LIMITATION as SIM_LIMITATION, compare_to_referenc
 from modules.upload_validator import ValidationError
 from services.analysis_service import run_all
 from views.explain_ui import explain_section
+from views.caption_ui import caption_section
 from ui.components import TYPES, empty, esc, page_header, pill, show
 
 
@@ -130,5 +131,6 @@ def render():
                 with st.expander("Details: " + str(fd["module"])):
                     st.json(fd["details"])
         explain_section(res)
+        caption_section(res["report_id"], st.session_state["image"])
         _ela_section(res["report_id"])
         _similarity_section(res["report_id"])
