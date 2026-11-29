@@ -12,7 +12,7 @@ from modules.upload_validator import ValidationError, validate_image
 TYPES = ["jpg", "jpeg", "png", "webp"]
 # (page key, button label)
 NAV_ITEMS = [("Home", "Home"), ("Verify", "Verify"), ("Image Tools", "Image Tools"),
-             ("Compare", "Compare"), ("Protect", "Protect"), ("Help / Methodology", "Help")]
+             ("Compare", "Compare"), ("Protect", "Protect"), ("Library", "Library"), ("Help / Methodology", "Help")]
 _PILL_CLASS = {"ok": "ok", "inconclusive": "inc", "unavailable": "na", "error": "err"}
 _EXTENSIONS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
 
@@ -34,7 +34,7 @@ def current_page():
 
 
 def navbar(page):
-    cols = st.columns([2.2, 0.8, 0.8, 1.2, 1.0, 0.9, 0.8])
+    cols = st.columns([2.2, 0.8, 0.8, 1.2, 1.0, 0.9, 0.9, 0.8])
     cols[0].markdown("<span id='pp-nav-marker'></span>", unsafe_allow_html=True)
     cols[0].button("✅ ProofPixel", key="nav_brand", on_click=go, args=("Home",))
     for col, (key, label) in zip(cols[1:], NAV_ITEMS):
