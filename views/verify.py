@@ -7,6 +7,7 @@ from modules.report_registry import build_and_register as build_pdf
 from modules.similarity import LIMITATION as SIM_LIMITATION, compare_to_references, dhash, hash_hex, phash
 from modules.upload_validator import ValidationError
 from services.analysis_service import run_all
+from views.explain_ui import explain_section
 from ui.components import TYPES, empty, esc, page_header, pill, show
 
 
@@ -128,5 +129,6 @@ def render():
             if fd["details"]:
                 with st.expander("Details: " + str(fd["module"])):
                     st.json(fd["details"])
+        explain_section(res)
         _ela_section(res["report_id"])
         _similarity_section(res["report_id"])
