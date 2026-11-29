@@ -35,7 +35,7 @@ def error_level_analysis(data, quality=90):
     ref = max(float(np.percentile(diff, 99.5)), 1.0)
     norm = np.clip(diff / ref * 255.0, 0, 255).astype(np.uint8)
 
-    if cv2 is not None:
+    if cv2 is not None and hasattr(cv2, "applyColorMap") and hasattr(cv2, "cvtColor"):
         heat = cv2.cvtColor(cv2.applyColorMap(norm, cv2.COLORMAP_JET), cv2.COLOR_BGR2RGB)
     else:
         heat = np.stack([norm, norm, norm], axis=2)
