@@ -47,8 +47,8 @@ div[data-testid="stHorizontalBlock"]:has(#pp-nav-marker) button[data-testid="stB
 div[data-testid="stHorizontalBlock"]:has(#pp-nav-marker) > div:first-child button p { font-size: 1.25rem; font-weight: 800; color: #0F172A !important; }
 
 /* tool chips */
-div[data-testid="stHorizontalBlock"]:has(.pp-chip-marker) { margin-bottom: 1.2rem; }
-div[data-testid="stHorizontalBlock"]:has(.pp-chip-marker) button { border-radius: 999px !important; }
+div[data-testid="stHorizontalBlock"]:has(.pp-chip-marker):not(:has([data-testid="stHorizontalBlock"])) { margin-bottom: 1.2rem; }
+div[data-testid="stHorizontalBlock"]:has(.pp-chip-marker):not(:has([data-testid="stHorizontalBlock"])) button { border-radius: 999px !important; }
 
 /* text */
 .pp-h1 { font-size: 2.2rem; font-weight: 800; color: #0F172A; letter-spacing: -.6px; }
@@ -78,7 +78,7 @@ div[data-testid="stHorizontalBlock"]:has(.pp-chip-marker) button { border-radius
 .pp-card { border-radius: 18px; padding: 18px; }
 .pp-card h4 { margin: 0 0 .3rem; padding: 0; color: #0F172A; font-size: 1.05rem; }
 .pp-card p { margin: 0; color: #55637A; font-size: .9rem; line-height: 1.5; }
-.pp-tool { min-height: 112px; }
+.pp-tool { min-height: 132px; }
 .pp-card2 { border-radius: 20px; padding: 16px 20px; margin: 12px 0; }
 .pp-empty { border: 1.5px dashed #A5B4FC; border-radius: 18px; padding: 40px 24px; text-align: center; color: #55637A; }
 
@@ -112,3 +112,7 @@ div[data-testid="stHorizontalBlock"]:has(.pp-chip-marker) button { border-radius
 .pp-lim { background: #FFF9EB; border-left: 3px solid #F59E0B; border-radius: 8px; padding: 8px 12px; color: #92400E; font-size: .85rem; margin: 6px 0; }
 .pp-kv { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #E2E8F0; font-size: .92rem; }
 .pp-kv span { color: #55637A; } .pp-kv b { text-align: right; word-break: break-word; }
+
+/* forms and tables */
+[data-testid="stForm"] { background: rgba(255,255,255,.7); border: 1px solid #fff; border-radius: 18px; }
+[data-testid="stTable"] { background: rgba(255,255,255,.88); border-radius: 14px; padding: 4px 10px; }

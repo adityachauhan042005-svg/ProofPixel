@@ -13,9 +13,10 @@ _STEPS = [("1", "Upload", "Add a JPG, PNG or WEBP image."),
           ("3", "Report", "Read each result and download a PDF.")]
 # (icon, title, text, page key)
 _TOOLS = [("✅", "Verify", "Run all checks and get a PDF report.", "Verify"),
-          ("\U0001F6E0️", "Image Tools", "Convert, resize, crop, rotate and compress.", "Image Tools"),
+          ("\U0001F6E0️", "Image Tools", "Convert, resize, crop, compress and PDF tools.", "Image Tools"),
           ("\U0001F500", "Compare", "See where two images differ.", "Compare"),
-          ("\U0001F512", "Protect", "Remove hidden metadata or add a watermark.", "Protect")]
+          ("\U0001F512", "Protect", "Privacy scan, metadata removal and watermark.", "Protect"),
+          ("\U0001F4DA", "Library", "Cases, report lookup and image search.", "Library")]
 
 
 def render():
@@ -43,7 +44,7 @@ def render():
         for step in _STEPS) + "</div>")
 
     show("<div class='pp-h2 pp-center'>Explore the tools</div>")
-    for col, (icon, title, text, target) in zip(st.columns(4, gap="medium"), _TOOLS):
+    for col, (icon, title, text, target) in zip(st.columns(len(_TOOLS), gap="small"), _TOOLS):
         with col:
             show("<span class='pp-tool-marker'></span>")
             st.button(icon, key="icon_" + target, help="Open " + title, on_click=go, args=(target,))

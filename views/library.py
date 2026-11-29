@@ -1,14 +1,26 @@
 import streamlit as st
 
 from modules import library
+from ui.components import TYPES, chips, empty, page_header, show
 from views.report_lookup import report_lookup_section
 
-TYPES = ["jpg", "jpeg", "png", "webp"]
+_SECTIONS = [("Cases", "\U0001F4C1 Cases"), ("Lookup", "\U0001F9FE Report lookup"),
+             ("Search", "\U0001F50E Search library")]
 
 
 def library_page():
-    st.header("Cases and Library")
-    st.caption(library.LIMITATION)
+    page_header("Cases and Library", "Group images into cases, look up reports and search saved fingerprints.")
+    active = chips("library_tool", _SECTIONS, [1.2, 1.4, 1.4, 2])
+    if active == "Lookup":
+        report_lookup_section()
+    elif active == "Search":
+        _search_section()
+    else:
+        _cases_section()
+
+
+def _cases_section():
+    show("<div class='pp-lim'>%s</div>" % library.LIMITATION)
 
     with st.form("new_case", clear_on_submit=True):
         name = st.text_input("New case name")
@@ -22,7 +34,7 @@ def library_page():
 
     cases = library.list_cases()
     if not cases:
-        st.info("No cases yet. Create one above.")
+        empty("No cases yet. Create one above.")
     else:
         by_id = {c["id"]: c for c in cases}
         case_id = st.selectbox("Open case", list(by_id), format_func=lambda i: by_id[i]["name"])
@@ -50,8 +62,8 @@ def library_page():
                 library.delete_case(case_id)
                 st.rerun()
 
-    report_lookup_section()
 
+def _search_section():
     st.subheader("Search the library")
     query = st.file_uploader("Find an image in saved cases", type=TYPES, key="library_search")
     if query is not None:
