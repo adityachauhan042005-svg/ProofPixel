@@ -1,6 +1,7 @@
 import streamlit as st
 
 from modules import library
+from views.report_lookup import report_lookup_section
 
 TYPES = ["jpg", "jpeg", "png", "webp"]
 
@@ -48,6 +49,8 @@ def library_page():
             if st.button("Delete case"):
                 library.delete_case(case_id)
                 st.rerun()
+
+    report_lookup_section()
 
     st.subheader("Search the library")
     query = st.file_uploader("Find an image in saved cases", type=TYPES, key="library_search")
