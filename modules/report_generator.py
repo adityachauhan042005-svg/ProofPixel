@@ -2,6 +2,8 @@
 import io
 from xml.sax.saxutils import escape
 
+from reportlab.graphics.barcode.qr import QrCodeWidget
+from reportlab.graphics.shapes import Drawing
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
@@ -139,6 +141,17 @@ def build_pdf(result: dict, image_bytes: bytes) -> bytes:
     story.append(_p("Findings (each check is separate evidence)", st["h2"]))
     for fd in result["findings"]:
         story.append(_finding_block(fd, st))
+
+    qr_text = f"ProofPixel report\nID: {result['report_id']}\nSHA-256: {f['sha256']}"
+    widget = QrCodeWidget(qr_text)
+    x1, y1, x2, y2 = widget.getBounds()
+    size = 3.5 * cm
+    drawing = Drawing(size, size, transform=[size / (x2 - x1), 0, 0, size / (y2 - y1), 0, 0])
+    drawing.add(widget)
+    story.append(KeepTogether([
+        _p("Report lookup", st["h2"]), drawing,
+        _p("Scan this code and paste the text into ProofPixel (Library page) on the computer "
+           "that made this report.", st["small"])]))
 
     notice = Table([[_p(
         "ProofPixel supports investigation. It does not label images 'real' or 'fake' "

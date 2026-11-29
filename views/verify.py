@@ -3,7 +3,7 @@ import streamlit as st
 
 from modules.forensics import error_level_analysis
 from modules.hashing import sha256_hex
-from modules.report_generator import build_pdf
+from modules.report_registry import build_and_register as build_pdf
 from modules.similarity import LIMITATION as SIM_LIMITATION, compare_to_references, dhash, hash_hex, phash
 from modules.upload_validator import ValidationError
 from services.analysis_service import run_all
